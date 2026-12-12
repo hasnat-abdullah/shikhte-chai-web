@@ -24,7 +24,7 @@
     "ask": [
       "Bash(npm run sync-videos:*)",
       "Bash(npm install:*)",
-      "Bash(npm i:*)",
+      "Bash(npm i:*)"
     ],
     "deny": [
       "Read(./.env)",

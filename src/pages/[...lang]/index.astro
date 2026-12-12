@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import VideoCard from '../../components/VideoCard.astro';
 import type { Lang } from '../../data/categories';
-import { CATEGORIES, CAT } from '../../data/categories';
+import { CATEGORIES, CAT, topicPath } from '../../data/categories';
 import { VIDEOS, thumb, thumbSrcset, hasLocalThumb, title, countFor, catCount, meta, shelfOf, byCat } from '../../data/videos';
 import { START_PATH, FEELINGS } from '../../data/curated';
 import { tr, num, href } from '../../i18n/ui';
@@ -121,7 +121,7 @@ const ld = {
       </div>
       {FEELINGS.map((f, i) => (
         <div class="feel-panel" data-panel={f.cat} hidden={i !== 0}>
-          <p class="muted small-p">{t.forYou} <a href={href(lang, 'videos') + `?cat=${f.cat}`}><strong>{t.feelSeeAll(CAT[f.cat][lang], num(catCount(f.cat), lang))}</strong></a></p>
+          <p class="muted small-p">{t.forYou} <a href={href(lang, topicPath(f.cat))}><strong>{t.feelSeeAll(CAT[f.cat][lang], num(catCount(f.cat), lang))}</strong></a></p>
           <div class="vgrid three">
             {f.picks.map((id) => <VideoCard v={get(id)} lang={lang} showCat={false} />)}
           </div>
@@ -166,7 +166,7 @@ const ld = {
     </div>
     <div class="topic-grid">
       {mental.map((c) => (
-        <a class="topic" href={href(lang, 'videos') + `?cat=${c.id}`}>
+        <a class="topic" href={href(lang, topicPath(c.id))}>
           <span class="topic-icon" style={`background:${c.bg}`}><svg viewBox="0 0 24 24" fill="none" stroke={c.ink} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg></span>
           <span class="topic-name">{c[lang]}</span>
           <span class="topic-desc">{lang === 'bn' ? c.descBn : c.descEn}</span>
@@ -223,7 +223,7 @@ const ld = {
       </div>
       <div class="sci-grid">
         {science.map((c) => (
-          <a class="sci-card" href={href(lang, 'videos') + `?cat=${c.id}`} style={`background:${c.ink}`} data-thumbs={byCat(c.id).map((v) => thumb(v.id)).join(' ')}>
+          <a class="sci-card" href={href(lang, topicPath(c.id))} style={`background:${c.ink}`} data-thumbs={byCat(c.id).map((v) => thumb(v.id)).join(' ')}>
             <img class="sci-bg" alt="" width="480" height="360" decoding="async" />
             <span class="sci-shade" aria-hidden="true"></span>
             <span class="sci-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg></span>

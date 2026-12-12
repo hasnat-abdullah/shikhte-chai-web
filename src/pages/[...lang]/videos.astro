@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import VideoCard from '../../components/VideoCard.astro';
 import type { Lang } from '../../data/categories';
-import { CATEGORIES, CAT } from '../../data/categories';
+import { CATEGORIES, CAT, topicPath } from '../../data/categories';
+import JsonLd from '../../components/JsonLd.astro';
+import { SITE } from '../../config';
 import { VIDEOS, shelfOf, countFor, catCount, meta, cleanDesc } from '../../data/videos';
 import { tr, num, href } from '../../i18n/ui';
 
@@ -12,6 +14,19 @@ export function getStaticPaths() {
 const lang: Lang = Astro.params.lang === 'en' ? 'en' : 'bn';
 const t = tr(lang);
 const total = VIDEOS.length;
+const abs = (p = '') => new URL(href(lang, p), SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${abs('videos')}#page`,
+  url: abs('videos'),
+  name: t.libTitle,
+  description: t.libMeta(num(total, lang)),
+  inLanguage: lang,
+  isPartOf: { '@id': `${abs()}#site` },
+  publisher: { '@id': `${SITE.url}/#org` },
+  hasPart: CATEGORIES.map((c) => ({ '@type': 'CollectionPage', url: abs(topicPath(c.id)), name: c[lang] })),
+};
 // Text the search looks through: titles in both languages, topic names in both languages, and the channel description.
 const searchDocs = VIDEOS.map((v) => ({ t: `${v.bn} ${v.en}`, c: `${CAT[v.cat].bn} ${CAT[v.cat].en}`, d: cleanDesc(meta(v.id)?.desc ?? '').slice(0, 300) }));
 const cfg = {
@@ -21,7 +36,8 @@ const cfg = {
   shownTpl: t.shownOf('{a}', '{b}'),
 };
 ---
-<Base lang={lang} path="videos" nav="videos" title={t.libTitle} description={t.libMeta(num(total, lang))}>
+<Base lang={lang} path="videos" nav="videos" title={t.libDocTitle} description={t.libMeta(num(total, lang))}>
+  <JsonLd slot="head" data={[ld]} />
   <div class="wrap lib">
     <div class="lib-head">
       <h1>{t.libTitle}</h1>

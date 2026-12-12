@@ -5,14 +5,28 @@ import type { Lang } from '../../data/categories';
 import { INTRO_ID } from '../../data/videos';
 import { tr, href } from '../../i18n/ui';
 import { SITE } from '../../config';
+import JsonLd from '../../components/JsonLd.astro';
 
 export function getStaticPaths() {
   return [{ params: { lang: undefined } }, { params: { lang: 'en' } }];
 }
 const lang: Lang = Astro.params.lang === 'en' ? 'en' : 'bn';
 const t = tr(lang);
+const pageUrl = new URL(href(lang, 'about'), SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  '@id': `${pageUrl}#page`,
+  url: pageUrl,
+  name: t.aboutTitle,
+  description: t.aboutLead,
+  inLanguage: lang,
+  isPartOf: { '@id': `${new URL(href(lang), SITE.url).href}#site` },
+  mainEntity: { '@id': `${SITE.url}/#org` },
+};
 ---
 <Base lang={lang} path="about" nav="about" title={t.aboutTitle} description={t.aboutLead}>
+  <JsonLd slot="head" data={[ld]} />
   <div class="wrap about">
     <h1>{t.aboutTitle}</h1>
     <p class="lead">{t.aboutLead}</p>

@@ -24,7 +24,8 @@ Read README.md for content workflows, the professionals directory and Supabase s
 
 ## Map
 
-- `src/pages/[...lang]/`: every page is generated twice (bn at `/`, en at `/en/`) from one file. `watch/[id].astro` is one page per video.
+- `src/pages/[...lang]/`: every page is generated twice (bn at `/`, en at `/en/`) from one file. `watch/[id].astro` is one page per video; `topics/[slug].astro` is one page per category (slug in `categories.ts`, link with `topicPath()`).
+- `src/pages/sitemap-video.xml.ts` and `src/pages/llms.txt.ts`: video sitemap (listed in sitemap-index via `customSitemaps`) and `/llms.txt`, both built from the video data.
 - `src/layouts/Base.astro`: `<head>` (meta, canonical, hreflang, OG), header, footer, bottom tab bar. Pages put extra head tags in `slot="head"`.
 - `src/i18n/ui.ts` (+ `pros.ts`): **all** interface text, in both languages. Never hard-code text in a page.
 - `src/data/`: `videos.json` (id, topic, bn/en titles), `meta.json` (generated stats; do not hand-edit), `categories.ts`, `curated.ts` (home page picks).

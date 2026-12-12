@@ -1,0 +1,124 @@
+---
+// One page per topic, in both languages: an indexable landing page for searches such as "anxiety videos in Bangla".
+// The video library's ?cat= filter stays for browsing; links across the site point here.
+import Base from '../../../layouts/Base.astro';
+import VideoCard from '../../../components/VideoCard.astro';
+import Helpline from '../../../components/Helpline.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import type { Lang } from '../../../data/categories';
+import { CATEGORIES, topicPath } from '../../../data/categories';
+import { byCat, title } from '../../../data/videos';
+import { tr, num, href } from '../../../i18n/ui';
+import { SITE } from '../../../config';
+
+export function getStaticPaths() {
+  return [undefined, 'en'].flatMap((lang) => CATEGORIES.map((c) => ({ params: { lang, slug: c.slug } })));
+}
+const lang: Lang = Astro.params.lang === 'en' ? 'en' : 'bn';
+const t = tr(lang);
+const c = CATEGORIES.find((x) => x.slug === Astro.params.slug)!;
+const list = byCat(c.id);
+const n = num(list.length, lang);
+const desc = lang === 'bn' ? c.descBn : c.descEn;
+const name = c[lang];
+const path = topicPath(c.id);
+const abs = (p: string) => new URL(href(lang, p), SITE.url).href;
+const pageUrl = abs(path);
+// Same shelf first, so a reader on a mental-health topic sees the other mental-health topics before science.
+const others = [...CATEGORIES.filter((x) => x.shelf === c.shelf), ...CATEGORIES.filter((x) => x.shelf !== c.shelf)].filter((x) => x.id !== c.id);
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${pageUrl}#page`,
+      url: pageUrl,
+      name: t.topicTitle(name, n),
+      description: t.topicMeta(name, n, desc),
+      inLanguage: lang,
+      isPartOf: { '@id': `${abs('')}#site` },
+      publisher: { '@id': `${SITE.url}/#org` },
+      about: { '@type': 'Thing', name },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: list.length,
+        itemListElement: list.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`watch/${v.id}`), name: title(v, lang) })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.nav.home, item: abs('') },
+        { '@type': 'ListItem', position: 2, name: t.nav.videos, item: abs('videos') },
+        { '@type': 'ListItem', position: 3, name },
+      ],
+    },
+  ],
+};
+---
+<Base lang={lang} path={path} nav="videos" title={t.topicTitle(name, n)} description={t.topicMeta(name, n, desc)}>
+  <JsonLd slot="head" data={[ld]} />
+  <div class="wrap topic-page">
+    <nav class="crumbs" aria-label={t.breadcrumb}>
+      <a href={href(lang)}>{t.nav.home}</a> <span aria-hidden="true">/</span>
+      <a href={href(lang, 'videos')}>{t.nav.videos}</a>
+    </nav>
+
+    <header class="t-head">
+      <span class="t-icon" style={`background:${c.bg}`}><svg viewBox="0 0 24 24" fill="none" stroke={c.ink} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg></span>
+      <div class="t-text">
+        <h1>{name}</h1>
+        <p class="lead">{t.topicLead(n, desc)}</p>
+        <a class="search-all" href={href(lang, 'videos') + `?cat=${c.id}`}>{t.searchAll}</a>
+      </div>
+    </header>
+
+    <div class="vgrid">
+      {list.map((v, i) => <VideoCard v={v} lang={lang} showCat={false} eager={i < 3} />)}
+    </div>
+
+    {c.shelf === 'mental' && <Helpline lang={lang} compact />}
+
+    <section class="others" aria-labelledby="others-h">
+      <h2 id="others-h">{t.otherTopics}</h2>
+      <ul>
+        {others.map((o) => (
+          <li>
+            <a href={href(lang, topicPath(o.id))}>
+              <span class="dot" style={`background:${o.ink}`} aria-hidden="true"></span>
+              <span class="o-name">{o[lang]}</span>
+              <span class="o-n">{t.videosCount(num(byCat(o.id).length, lang))}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .topic-page { padding-top: 24px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 32px; }
+  .crumbs { font-size: 15px; color: var(--ink-3); }
+  .t-head { display: flex; gap: 20px; align-items: flex-start; }
+  .t-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; }
+  .t-icon svg { width: 34px; height: 34px; }
+  .t-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .t-text h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.3; letter-spacing: 0; }
+  .lead { font-size: 18px; line-height: 1.7; color: var(--ink-2); max-width: 44em; }
+  .search-all { font-weight: 600; font-size: 16px; padding: 8px 0; align-self: flex-start; }
+  .others { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+  .others h2 { font-size: 24px; }
+  .others ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .others a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .others a:hover { border-color: var(--teal); }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+  .o-name { flex: 1; min-width: 0; }
+  .o-n { flex: none; font-size: 14px; font-weight: 500; color: var(--ink-3); }
+  @media (max-width: 640px) {
+    .topic-page { padding-top: 16px; gap: 24px; }
+    .t-head { gap: 14px; }
+    .t-icon { width: 48px; height: 48px; border-radius: 12px; }
+    .t-icon svg { width: 26px; height: 26px; }
+    .lead { font-size: 17px; }
+  }
+</style>

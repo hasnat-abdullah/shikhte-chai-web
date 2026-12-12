@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import type { Lang } from '../../data/categories';
 import { tr, num, href } from '../../i18n/ui';
 import { SITE } from '../../config';
+import JsonLd from '../../components/JsonLd.astro';
 import Helpline from '../../components/Helpline.astro';
 
 export function getStaticPaths() {
@@ -10,9 +11,22 @@ export function getStaticPaths() {
 }
 const lang: Lang = Astro.params.lang === 'en' ? 'en' : 'bn';
 const t = tr(lang);
+const pageUrl = new URL(href(lang, 'contact'), SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  '@id': `${pageUrl}#page`,
+  url: pageUrl,
+  name: t.contactTitle,
+  description: t.contactLead,
+  inLanguage: lang,
+  isPartOf: { '@id': `${new URL(href(lang), SITE.url).href}#site` },
+  about: { '@id': `${SITE.url}/#org` },
+};
 const cfg = { key: SITE.formKey, err: t.errorMsg, off: t.notConfigured, req: t.requiredMsg, sending: t.sending, send: t.send };
 ---
 <Base lang={lang} path="contact" nav="contact" title={t.contactTitle} description={t.contactLead}>
+  <JsonLd slot="head" data={[ld]} />
   <div class="wrap contact">
     <div class="col-main">
       <div class="head">
