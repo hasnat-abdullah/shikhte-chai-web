@@ -28,7 +28,7 @@ if (!existsSync('dist/index.html')) { console.error('dist/ not found: run `npm r
 const watchId = JSON.parse(await readFile('src/data/videos.json', 'utf8')).videos[0].id;
 const PAGES = flag('pages')?.split(',') ?? [
   '/', '/en/', '/videos/', '/videos/?q=%E0%A6%B0%E0%A6%BE%E0%A6%97', `/watch/${watchId}/`, `/en/watch/${watchId}/`,
-  '/professionals/', '/professionals/?view=places', '/professionals/join/', '/contact/', '/support/', '/about/', '/admin/',
+  '/professionals/', '/professionals/?view=places', '/professionals/join/', '/contact/', '/support/', '/about/', '/topics/anxiety/', '/en/topics/science-technology/', '/admin/',
 ];
 const LH_PAGES = PAGES.filter((p) => !p.includes('?') && p !== '/admin/');
 const WIDTHS = [360, 390, 768, 1440];

@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import VideoCard from '../../../components/VideoCard.astro';
 import Player from '../../../components/Player.astro';
 import type { Lang } from '../../../data/categories';
-import { CAT, CATEGORIES } from '../../../data/categories';
+import { CAT, CATEGORIES, topicPath } from '../../../data/categories';
 import { VIDEOS, title, shareImage, isoDuration, byCat, meta, formatViews, formatDate, formatDuration, cleanDesc } from '../../../data/videos';
 import { tr, num, href } from '../../../i18n/ui';
 import { SITE } from '../../../config';
@@ -54,6 +54,8 @@ const length = m ? dig(formatDuration(m.secs)) : '';
 const clip = (s: string, n = 158) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…');
 const firstLine = desc.split('\n')[0].replace(/^[•\-–\s]+/, '');
 const metaDesc = clip(lang === 'bn' && firstLine.length >= 70 ? firstLine : t.watchMeta(title(v, lang), c[lang]));
+// Short titles get the topic as well, so the search result says what the video is about.
+const docTitle = [...title(v, lang)].length < 30 ? `${title(v, lang)} · ${c[lang]}` : title(v, lang);
 const abs = (path: string) => new URL(href(lang, path), SITE.url).href;
 const ld = {
   '@context': 'https://schema.org',
@@ -79,19 +81,19 @@ const ld = {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: t.nav.home, item: abs('') },
         { '@type': 'ListItem', position: 2, name: t.nav.videos, item: abs('videos') },
-        { '@type': 'ListItem', position: 3, name: c[lang], item: abs('videos') + `?cat=${v.cat}` },
+        { '@type': 'ListItem', position: 3, name: c[lang], item: abs(topicPath(v.cat)) },
         { '@type': 'ListItem', position: 4, name: title(v, lang) },
       ],
     },
   ],
 };
 ---
-<Base lang={lang} path={`watch/${v.id}`} nav="videos" title={title(v, lang)} description={metaDesc} image={shareImage(v.id).url} imageSize={shareImage(v.id).size} ogType="video.other">
+<Base lang={lang} path={`watch/${v.id}`} nav="videos" title={docTitle} description={metaDesc} image={shareImage(v.id).url} imageSize={shareImage(v.id).size} ogType="video.other">
   <JsonLd slot="head" data={[ld]} />
   <div class="wrap watch">
     <nav class="crumbs" aria-label={t.breadcrumb}>
       <a href={href(lang, 'videos')}>{t.nav.videos}</a> <span aria-hidden="true">/</span>
-      <a href={href(lang, 'videos') + `?cat=${v.cat}`}>{c[lang]}</a>
+      <a href={href(lang, topicPath(v.cat))}>{c[lang]}</a>
     </nav>
 
     <div class="layout">
@@ -119,7 +121,7 @@ const ld = {
                 <span>{length}</span>
               </span>
             )}
-            <a class="pill" href={href(lang, 'videos') + `?cat=${v.cat}`} style={`color:${c.ink};background:${c.bg}`}>
+            <a class="pill" href={href(lang, topicPath(v.cat))} style={`color:${c.ink};background:${c.bg}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1" /></svg>
               {c[lang]}
             </a>
@@ -193,7 +195,7 @@ const ld = {
             </button>
           </div>
         )}
-        {pages > 3 && <a class="more" href={href(lang, 'videos') + `?cat=${v.cat}`}>{t.allInTopic(c[lang])}</a>}
+        {pages > 3 && <a class="more" href={href(lang, topicPath(v.cat))}>{t.allInTopic(c[lang])}</a>}
 
       </aside>
     </div>

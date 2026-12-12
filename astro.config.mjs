@@ -9,7 +9,7 @@ const origin = (url) => { try { return new URL(url).origin; } catch { return '';
 export default defineConfig({
   site: 'https://shikhtechai.com',
   integrations: [
-    sitemap({ filter: (page) => !page.includes('/admin'), i18n: { defaultLocale: 'bn', locales: { bn: 'bn-BD', en: 'en' } } }),
+    sitemap({ customSitemaps: ['https://shikhtechai.com/sitemap-video.xml'], filter: (page) => !page.includes('/admin'), i18n: { defaultLocale: 'bn', locales: { bn: 'bn-BD', en: 'en' } } }),
     // Must stay last: it hashes the final HTML.
     csp({
       images: ['https://i.ytimg.com'],
